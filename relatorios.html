@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios Avançados - DASA Supply Visibility</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --dasa-navy: #020381;
+            --dasa-white: #ffffff;
+            --light-gray: #f8f9fa;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            color: white;
+            padding: 60px 0;
+        }
+        
+        .report-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--dasa-navy);
+        }
+        
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .report-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .kpi-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .kpi-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .btn-dasa {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-dasa:hover {
+            background: var(--dasa-navy);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--dasa-navy);
+            box-shadow: 0 0 0 0.2rem rgba(2, 3, 129, 0.25);
+        }
+        
+        .metric-trend {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .trend-up {
+            color: var(--success);
+        }
+        
+        .trend-down {
+            color: var(--danger);
+        }
+        
+        .trend-neutral {
+            color: var(--info);
+        }
+        
+        .export-buttons {
+            text-align: right;
+        }
+        
+        .export-btn {
+            margin-left: 10px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-chart-line me-2"></i>
+                DASA Relatórios Avançados
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="unidades.html">
+                            <i class="fas fa-hospital me-1"></i>
+                            Unidades DASA
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="itens.html">
+                            <i class="fas fa-boxes me-1"></i>
+                            Materiais Médicos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="relatorios.html">
+                            <i class="fas fa-chart-bar me-1"></i>
+                            Relatórios
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold mb-4">
+                        <i class="fas fa-chart-line me-3"></i>
+                        Relatórios Avançados DASA
+                    </h1>
+                    <p class="lead mb-4">
+                        Análise inteligente de dados hospitalares. Relatórios detalhados de consumo, 
+                        eficiência operacional e tendências para tomada de decisão estratégica.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="export-buttons">
+                        <button class="btn btn-light export-btn" onclick="exportRelatorio('pdf')">
+                            <i class="fas fa-file-pdf me-1"></i>
+                            Exportar PDF
+                        </button>
+                        <button class="btn btn-light export-btn" onclick="exportRelatorio('excel')">
+                            <i class="fas fa-file-excel me-1"></i>
+                            Exportar Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="py-4">
+        <div class="container">
+            <div class="filter-section">
+                <h5 class="mb-4">
+                    <i class="fas fa-filter me-2"></i>
+                    Filtros de Análise
+                </h5>
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">Período</label>
+                        <select class="form-select" id="filtro-periodo">
+                            <option value="ultimos7dias">Últimos 7 dias</option>
+                            <option value="ultimos30dias" selected>Últimos 30 dias</option>
+                            <option value="ultimos3meses">Últimos 3 meses</option>
+                            <option value="ultimos12meses">Últimos 12 meses</option>
+                            <option value="personalizado">Personalizado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Unidade</label>
+                        <select class="form-select"> id="filtro-unidade">
+                            <option value="">Todas as Unidades</option>
+                            <!-- Popular com unidades -->
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Categoria de Material</label>
+                        <select class="form-select" id="filtro-categoria">
+                            <option value="">Todas as Categorias</option>
+                            <option value="EPI">EPI</option>
+                            <option value="Instrumental">Instrumental</option>
+                            <option value="Equipamento">Equipamento</option>
+                            <option value="Higiênico">Higiênico</option>
+                            <option value="Curativo">Curativo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Tipo de Relatório</label>
+                        <select class="form-select" id="filtro-tipo-relatorio">
+                            <option value="consumo">Consumo de Materiais</option>
+                            <option value="estoque">Gestão de Estoque</option>
+                            <option value="eficiência">Eficiência Operacional</option>
+                            <option value="custo">Análise de Custos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12 text-end">
+                        <button class="btn-dasa" onclick="gerarRelatorio()">
+                            <i class="fas fa-play me-2"></i>
+                            Gerar Relatório
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPIs Section -->
+    <section class="py-4">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="kpi-card">
+                        <div class="kpi-number text-primary" id="total-consumidos">-</div>
+                        <div class="kpi-label">Itens Consumidos</div>
+                        <div class="metric-trend">
+                            <small class="trend-up">
+                                <i class="fas fa-arrow-up me-1"></i>
+                                <span id="trend-consumidos">+12%</span> vs período anterior
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="kpi-card">
+                        <div class="kpi-number text-success" id="valor-total-consumo">-</div>
+                        <div class="kpi-label">Valor Total Consumo</div>
+                        <div class="metric-trend">
+                            <small class="trend-down">
+                                <i class="fas fa-arrow-down me-1"></i>
+                                <span id="trend-valor">-8%</span> economia vs período anterior
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="kpi-card">
+                        <div class="kpi-number text-warning" id="alertas-estoque">-</div>
+                        <div class="kpi-label">Alertas de Estoque</div>
+                        <div class="metric-trend">
+                            <small class="trend-neutral">
+                                <i class="fas fa-minus me-1"></i>
+                                <span id="trend-alertas">0%</span> vs período anterior
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="kpi-card">
+                        <div class="kpi-number text-info" id="tempo-medio-reposicao">-</div>
+                        <div class="kpi-label">Tempo Médio Reposição</div>
+                        <div class="metric-trend">
+                            <small class="trend-up">
+                                <i class="fas fa-arrow-down me-1"></i>
+                                <span id="trend-reposicao">-15%</span> melhoria na eficiência
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Consumption Trend Chart -->
+                    <div class="chart-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Tendência de Consumo por Período
+                            </h5>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary active" onclick="changeChartPeriod('daily')">Diário</button>
+                                <button class="btn btn-outline-primary" onclick="changeChartPeriod('weekly')">Semanal</button>
+                                <button class="btn btn-outline-primary" onclick="changeChartPeriod('monthly')">Mensal</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="consumoChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <!-- Category Distribution -->
+                    <div class="chart-card">
+                        <h5 class="mb-3">
+                            <i class="fas fa-pie-chart me-2"></i>
+                            Distribuição por Categoria
+                        </h5>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        <div class="mt-3" id="categoryLegend">
+                            <!-- Legend items will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Reports -->
+    <section class="py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <h5 class="mb-3">
+                            <i class="fas fa-hospital me-2"></i>
+                            Consumo por Unidade Hospitalar
+                        </h5>
+                        <div class="chart-container">
+                            <canvas id="unidadeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <h5 class="mb-3">
+                            <i class="fas fa-dollar-sign me-2"></i>
+                            Análise de Custos
+                        </h5>
+                        <div class="chart-container">
+                            <canvas id="costChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Tables -->
+    <section class="py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="chart-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">
+                                <i class="fas fa-table me-2"></i>
+                                Relatório Detalhado de Consumo
+                            </h5>
+                            <button class="btn btn-sm btn-outline-primary" onclick="refreshDetailedReport()">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                Atualizar
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Unidade</th>
+                                        <th>Material</th>
+                                        <th>Categoria</th>
+                                        <th>Quantidade</th>
+                                        <th>Valor Total</th>
+                                        <th>Responsável</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailedReportBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Gerando relatório detalhado...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="chart-card">
+                        <h5 class="mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Alertas Críticos
+                        </h5>
+                        <div id="alertasCriticos">
+                            <div class="alert alert-warning">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <div>
+                                        <strong>DASA São Paulo</strong>
+                                        <br><small>Luva Cirúrgica Estéril - Estoque baixo</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-danger">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-ban me-2"></i>
+                                    <div>
+                                        <strong>DASA Rio</strong>
+                                        <br><small>Seringa 10ml - Estoque crítico</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-info">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <div>
+                                        <strong>DASA Santos</strong>
+                                        <br><small>Monitor Arterial - Reposição recomendada</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                      
+</div>
+   </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let charts = {};
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRelatorioData();
+            initializeCharts();
+            populateFilters();
+        });
+
+        async function loadRelatorioData() {
+            try {
+                console.log('📊 Carregando dados de relatório...');
+                
+                // Simular dados de relatório (em produção viria da API)
+                await simulateReportDelay();
+                
+                updateKPIs();
+                generateDetailedReport();
+                
+            } catch (error) {
+                console.error('❌ Erro ao carregar dados do relatório:', error);
+            }
+        }
+
+        async function simulateReportDelay() {
+            return new Promise(resolve => setTimeout(resolve, 1500));
+        }
+
+        function updateKPIs() {
+            document.getElementById('total-consumidos').textContent = '2,847';
+            document.getElementById('valor-total-consumo').textContent = 'R$ 45.320';
+            document.getElementById('alertas-estoque').textContent = '12';
+            document.getElementById('tempo-medio-reposicao').textContent = '18h';
+            
+            // Simular tendências
+            document.getElementById('trend-consumidos').textContent = '+12%';
+            document.getElementById('trend-valor').textContent = '-8%';
+            document.getElementById('trend-alertas').textContent = '0%';
+            document.getElementById('trend-reposicao').textContent = '-15%';
+        }
+
+        function initializeCharts() {
+            // Grafico de tendência de consumo
+            initializeConsumoChart();
+            
+            // Gráfico de distribuição por categoria
+            initializeCategoryChart();
+            
+            // Gráfico de consumo por unidade
+            initializeUnidadeChart();
+            
+            // Gráfico de análise de custos
+            initializeCostChart();
+        }
+
+        function initializeConsumoChart() {
+            const ctx = document.getElementById('consumoChart').getContext('2d');
+            
+            charts.consumo = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: generateDateLabels(30),
+                    datasets: [{
+                        label: 'Consumo Diário (unidades)',
+                        data: generateConsumptionData(30),
+                        borderColor: '#020381',
+                        backgroundColor: 'rgba(2, 3, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Média Móvel (7 dias)',
+                        data: generateMovingAverageData(30),
+                        borderColor: '#ffc107',
+                        backgroundColor: 'transparent',
+                        tension: 0.4,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            const categoryData = {
+                labels: ['EPI', 'Instrumental', 'Equipamento', 'Higiênico', 'Curativo', 'Vestimenta'],
+                datasets: [{
+                    data: [25, 30, 15, 20, 8, 2],
+                    backgroundColor: [
+                        '#dc3545',
+                        '#17a2b8', 
+                        '#ffc107',
+                        '#28a745',
+                        '#8e44ad',
+                        '#e74c3c'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            };
+
+            charts.category = new Chart(ctx, {
+                type: 'doughnut',
+                data: categoryData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Gerar legenda customizada
+            generateCategoryLegend(categoryData);
+        }
+
+        function initializeUnidadeChart() {
+            const ctx = document.getElementById('unidadeChart').getContext('2d');
+            
+            charts.unidade = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['DASA São Paulo', 'DASA Rio', 'DASA Santos', 'DASA Brasília', 'Einstein DASA'],
+                    datasets: [{
+                        label: 'Quantidade de Consumo',
+                        data: [450, 380, 290, 320, 520],
+                        backgroundColor: [
+                            'rgba(2, 3, 129, 0.8)',
+                            'rgba(2, 3, 129, 0.8)',
+                            'rgba(2, 3, 129, 0.8)',
+                            'rgba(2, 3, 129, 0.8)',
+                            'rgba(2, 3, 129, 0.8)'
+                        ],
+                        borderColor: '#020381',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeCostChart() {
+            const ctx = document.getElementById('costChart').getContext('2c');
+            
+            charts.cost = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                    datasets: [{
+                        label: 'Custos Diretos (R$)',
+                        data: [12500, 15200, 11800, 14200, 16300, 13800],
+                        borderColor: '#dc3545',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Custos Indiretos (R$)',
+                        data: [8500, 9200, 7600, 8800, 9400, 8200],
+                        borderColor: '#ffc107',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function populateFilters() {
+            // Simular preenchimento de filtros
+            const unidades = ['DASA São Paulo', 'DASA Rio', 'DASA Santos', 'DASA Brasília', 'Albert Einstein'];
+            const filtroUnidade = document.getElementById('filtro-unidade');
+            
+            unidades.forEach(unidade => {
+                const option = document.createElement('option');
+                option.value = unidade;
+                option.textContent = unidade;
+                filtroUnidade.appendChild(option);
+            });
+        }
+
+        function generateDateLabels(days) {
+            const labels = [];
+            const today = new Date();
+            
+            for (let i = days - 1; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString('pt-BR', { month: 'short', day: 'numeric' }));
+            }
+            
+            return labels;
+        }
+
+        function generateConsumptionData(days) {
+            const data = [];
+            for (let i = 0; i < days; i++) {
+                data.push(Math.floor(Math.random() * 100) + 50);
+            }
+            return data;
+        }
+
+        function generateMovingAverageData(days) {
+            const data = [];
+            for (let i = 0; i < days; i++) {
+                data.push(Math.floor(Math.random() * 30) + 60);
+            }
+            return data;
+        }
+
+        function generateCategoryLegend(categoryData) {
+            const legendContainer = document.getElementById('categoryLegend');
+            let legendHTML = '';
+            
+            categoryData.labels.forEach((label, index) => {
+                legendHTML += `
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="me-2" style="width: 15px; height: 15px; background: ${categoryData.datasets[0].backgroundColor[index]}; border-radius: 3px;"></div>
+                        <small>${label}: ${categoryData.datasets[0].data[index]}%</small>
+                    </div>
+                `;
+            });
+            
+            legendContainer.innerHTML = legendHTML;
+        }
+
+        function generateDetailedReport() {
+            const tbody = document.getElementById('detailedReportBody');
+            
+            const sampleData = [
+                { data: '02/10/2024', unidade: 'DASA São Paulo', material: 'Luva Cirúrgica Estéril', categoria: 'EPI', qtd: 50, valor: 'R$ 44,95', responsavel: 'Dr. Carlos Silva' },
+                { data: '02/10/2024', unidade: 'DASA Rio', material: 'Seringa Descartável 10ml', categoria: 'Instrumental', qtd: 25, valor: 'R$ 162,50', responsavel: 'Dra. Maria Santos' },
+                { data: '01/10/2024', unidade: 'DASA Santos', material: 'Monitor Pressão Arterial', categoria: 'Equipamento', qtd: 1, valor: 'R$ 450,00', responsavel: 'Enf. João Oliveira' },
+                { data: '01/10/2024', unidade: 'DASA Brasília', material: 'Álcool Gel 70%', categoria: 'Higiênico', qtd: 12, valor: 'R$ 226,80', responsavel: 'Téc. Ana Costa' },
+                { data: '01/10/2024', unidade: 'Einstein DASA', material: 'Curativo Hidrocolóide', categoria: 'Curativo', qtd: 8, valor: 'R$ 628,00', responsavel: 'Dra. Mariana Lima' }
+            ];
+
+            tbody.innerHTML = sampleData.map(item => `
+                <tr>
+                    <td><small>${item.data}</small></td>
+                    <td><strong>${item.unidade}</strong></td>
+                    <td>${item.material}</td>
+                    <td><span class="badge bg-primary">${item.categoria}</span></td>
+                    <td><span class="fw-bold">${item.qtd}</span></td>
+                    <td><span class="text-success">${item.valor}</span></td>
+                    <td><small>${item.responsavel}</small></td>
+                </tr>
+            `).join('');
+        }
+
+        function changeChartPeriod(period) {
+            // Implementar mudança de período no gráfico
+            const buttons = document.querySelectorAll('.btn-group .btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            showAlert(`Gráfico atualizado para período: ${period}`, 'info');
+        }
+
+        function gerarRelatorio() {
+            const periodo = document.getElementById('filtro-periodo').value;
+            const unidade = document.getElementById('filtro-unidade').value;
+            const categoria = document.getElementById('filtro-categoria').value;
+            const tipo = document.getElementById('filtro-tipo-relatorio').value;
+            
+            showAlert(`Gerando relatório: ${tipo} para ${unidade || 'todas unidades'}`, 'info');
+            
+            // Simular processamento
+            setTimeout(() => {
+                loadRelatorioData();
+                showAlert('Relatório atualizado com sucesso!', 'success');
+            }, 2000);
+        }
+
+        function refreshDetailedReport() {
+            generateDetailedReport();
+            showAlert('Relatório detalhado atualizado!', 'success');
+        }
+
+        function exportRelatorio(format) {
+            showAlert(`Exportando relatório em formato ${format.toUpperCase()}...`, 'info');
+            
+            // Simular export
+            setTimeout(() => {
+                showAlert(`Relatório exportado para ${format.toUpperCase()} com sucesso!`, 'success');
+            }, 2000);
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

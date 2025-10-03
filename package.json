@@ -1,0 +1,13 @@
+{
+  "name": "dasa-hospitals",
+  "version": "1.0.0",
+  "description": "DASA Hospital Management System",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -p 3000",
+    "dev": "npx serve . -p 3000"
+  },
+  "keywords": ["hospital", "management"],
+  "author": "DASA Team",
+  "license": "MIT"
+}

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materiais Médicos - DASA Supply Visibility</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --dasa-navy: #020381;
+            --dasa-white: #ffffff;
+            --light-gray: #f8f9fa;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2 b8;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            color: white;
+            padding: 60px 0;
+        }
+        
+        .material-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--dasa-navy);
+        }
+        
+        .material-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .material-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .icon-epi { background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%); }
+        .icon-instrumental { background: linear-gradient(135deg, var(--info) 0%, #059669 100%); }
+        .icon-equipamento { background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%); }
+        .icon-higienico { background: linear-gradient(135deg, var(--success) 0%, #16a085 100%); }
+        .icon-curativo { background: linear-gradient(135deg, #8e44ad 0%, #7c3aed 100%); }
+        .icon-vestimenta { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+        
+        .category-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border: none;
+        }
+        
+        .btn-dasa {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-dasa:hover {
+            background: var(--dasa-navy);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .price-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+        
+        .supplier-badge {
+            background: var(--light-gray);
+            color: var(--dasa-navy);
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .table-material {
+            font-size: 0.9rem;
+        }
+        
+        .table-material th {
+            background: var(--light-gray);
+            color: var(--dasa-navy);
+            font-weight: 600;
+            border: none;
+        }
+        
+        .modal-dasa .modal-header {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            color: white;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--dasa-navy);
+            box-shadow: 0 0 0 0.2rem rgba(2, 3, 129, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-flask me-2"></i>
+                DASA Materiais Médicos
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="unidades.html">
+                            <i class="fas fa-hospital me-1"></i>
+                            Unidades DASA
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="itens.html">
+                            <i class="fas fa-boxes me-1"></i>
+                            Materiais Médicos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="relatórios.html">
+                            <i class="fas fa-chart-bar me-1"></i>
+                            Relatórios
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold mb-4">
+                        <i class="fas fa-boxes me-3"></i>
+                        Estoque de Materiais Médicos DASA
+                    </h1>
+                    <p class="lead mb-4">
+                        Catálogo completo de materiais e equipamentos médico-hospitalares do grupo DASA. 
+                        Gestão inteligente de suprimentos médicos com foco em qualidade e disponibilidade.
+                    </p>
+                    <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#modalNovoMaterial">
+                        <i class="fas fa-plus me-2"></i>
+                        Novo Material Médico
+                    </button>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="stats-summary">
+                        <div class="row">
+                            <div class="col-6">
+                                <h3 class="fw-bold" id="total-materiais">-</h3>
+                                <small>Materiais Ativos</small>
+                            </div>
+                            <div class="col-6">
+                                <h3 class="fw-bold" id="total-categorias">-</h3>
+                                <small>Categorias</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter and Search -->
+    <section class="py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label class="form-label">Categoria:</label>
+                                    <select class="form-select" id="filtroCategoria">
+                                        <option value="">Todas as Categorias</option>
+                                        <option value="EPI">EPI</option>
+                                        <option value="Instrumental">Instrumental</option>
+                                        <option value="Equipamento">Equipamento</option>
+                                        <option value="Higiênico">Higiênico</option>
+                                        <option value="Curativo">Curativo</option>
+                                        <option value="Vestimenta">Vestimenta</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Buscar Material:</label>
+                                    <input type="text" class="form-control" id="buscarMaterial" placeholder="Nome do material...">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Tipo de Visualização:</label>
+                                    <div class="btn-group w-100" role="group">
+                                        <input type="radio" class="btn-check" name="visualizacao" id="btnCards" checked>
+                                        <label class="btn btn-outline-primary" for="btnCards">
+                                            <i class="fas fa-th me-1"></i>Cards
+                                        </label>
+                                        <input type="radio" class="btn-check" name="visualizacao" id="btnTabela">
+                                        <label class="btn btn-outline-primary" for="btnTabela">
+                                            <i class="fas fa-table me-1"></i>Tabela
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="card-title">Resumo por Categoria</h6>
+                            <div id="resumoCategorias">
+                                <div class="d-flex justify-content-between">
+                                    <span>EPI:</span>
+                                    <span class="fw-bold" id="count-epi">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Instrumental:</span>
+                                    <span class="fw-bold" id="count-instrumental">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Equipamento:</span>
+                                    <span class="fw-bold" id="count-equipamento">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Outros:</span>
+                                    <span class="fw-bold" id="count-outros">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Materials Content -->
+    <section class="py-4">
+        <div class="container">
+            <!-- Cards View -->
+            <div id="cards-view">
+                <div class="row" id="materiais-grid">
+                    <div class="col-12 text-center">
+                        <div class="card">
+                            <div class="card-body py-5">
+                                <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+                                <h5>Carregando materiais médicos...</h5>
+                                <p class="text-muted">Buscando catálogo DASA</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div id="table-view" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-table me-2"></i>
+                            Lista de Materiais Médicos
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-material mb-0" id="tabelaMateriais">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Material</th>
+                                        <th>Categoria</th>
+                                        <th>Fornecedor</th>
+                                        <th>Preço Unitário</th>
+                                        <th>Estoque Mín.</th>
+                                        <th>Consumo Médio</th>
+                                        <th>Validade</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelaMateriaisBody">
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted py-4">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Carregando...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Novo Material -->
+    <div class="modal fade modal-dasa" id="modalNovoMaterial" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Novo Material Médico DASA
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formNovoMaterial">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nome do Material</label>
+                                    <input type="text" class="form-control" id="nomeMaterial" placeholder="Ex: Luva Cirúrgica Estéril" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Categoria</label>
+                                    <select class="form-select" id="categoriaMaterial" required>
+                                        <option value="">Selecione categoria</option>
+                                        <option value="EPI">EPI</option>
+                                        <option value="Instrumental">Instrumental</option>
+                                        <option value="Equipamento">Equipamento</option>
+                                        <option value="Higiênico">Higiênico</option>
+                                        <option value="Curativo">Curativo</option>
+                                        <option value="Vestimenta">Vestimenta</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descrição Detalhada</label>
+                            <textarea class="form-control" id="descricaoMaterial" rows="3" placeholder="Especificações técnicas e detalhes do material..."></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Unidade de Medida</label>
+                                    <input type="text" class="form-control" id="unidadeMedidaMaterial" placeholder="Ex: caixa/100 unidades" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Preço Unitário (R$)</label>
+                                    <input type="number" class="form-control" id="precoMaterial" step="0.01" min="0" placeholder="0,00" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Estoque Mínimo</label>
+                                    <input type="number" class="form-control" id="estoqueMinimoMaterial" min="1" placeholder="10" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Fornecedor</label>
+                                    <input type="text" class="form-control" id="fornecedorMaterial" placeholder="Ex: DASA Suprimentos Médicos" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Validade</label>
+                                    <input placeholder="Ex: 02-05 anos" class="form-control" id="validadeMaterial" placeholder="Ex: 02-05 anos">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> Cancelar</button>
+                    <button type="button" class="btn-dasa" id="btnSalvarMaterial">
+                    <i class="fas fa-save me-2"></i>
+                    Salvar Material
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_BASE = 'http://localhost:3000/api';
+    let materiaisData = [];
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', function() {
+        loadMateriais();
+        setupEventListeners();
+    });
+
+    async function loadMateriais() {
+        try {
+            console.log('🧋 Carregando materiais médicos DASA...');
+            const response = await fetch(`${API_BASE}/itens`);
+            materiaisData = await response.json();
+            
+            updateStats();
+            renderMateriaisCards();
+            renderMateriaisTable();
+        } catch (error) {
+            console.error('❌ Erro ao carregar materiais:', error);
+            showAlert('Erro ao carregar dados dos materiais', 'danger');
+        }
+    }
+
+    function updateStats() {
+        document.getElementById('total-materiais').textContent = materiaisData.length;
+        
+        const categorias = [...new Set(materiaisData.map(item => item.categoria || 'Outros'))];
+        document.getElementById('total-categorias').textContent = categorias.length;
+        
+        // Contar por categoria
+        document.getElementById('count-epi').textContent = materiaisData.filter(m => m.categoria === 'EPI').length;
+        document.getElementById('count-instrumental').textContent = materiaisData.filter(m => m.categoria === 'Instrumental').length;
+        document.getElementById('count-equipamento').textContent = materiaisData.filter(m => m.categoria === 'Equipamento').length;
+        document.getElementById('count-outros').textContent = materiaisData.filter(m => !['EPI', 'Instrumental', 'Equipamento'].includes(m.categoria)).length;
+    }
+
+    function renderMateriaisCards() {
+        const grid = document.getElementById('materiais-grid');
+        
+        if (materiaisData.length === 0) {
+            grid.innerHTML = `
+                <div class="col-12 text-center">
+                    <div class="card">
+                        <div class="card-body py-5">
+                            <i class="fas fa-boxes fa-3x text-muted mb-4"></i>
+                            <h4>Nenhum material encontrado</h4>
+                            <p class="text-muted">Clique em "Novo Material Médico" para adicionar materiais ao catálogo DASA</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = materiaisData.map(material => `
+            <div class="col-lg-4 col-md-6 mb-4" data-categoria="${material.categoria || ''}">
+                <div class="material-card">
+                    <div class="material-icon ${getCategoryClass(material.categoria)}">
+                        <i class="fas ${getCategoryIcon(material.categoria)}"></i>
+                    </div>
+                    
+                    <h5 class="material-name">${material.nome}</h5>
+                    <p class="text-muted mb-3 small">${material.descricao || 'Sem descrição disponível'}</p>
+                    
+                    <div class="mb-3">
+                        <span class="category-badge bg-primary text-white">${material.categoria || 'Geral'}</span>
+                        <span class="supplier-badge ms-2">${material.fornecedor || 'DASA'}</span>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">Preço Unitário:</small>
+                            <br><span class="price-text">R$ ${parseFloat(material.custoUnitario).toFixed(2)}</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Estoque Mínimo:</small>
+                            <br><strong class="text-warning">${material.estoqueMinimoGlobal} unidades</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">Consumo Médio:</small>
+                            <br><span class="text-info">${material.consumoMedioGlobal || 0} /dia</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Validade:</small>
+                            <br><span class="text-success">${material.validade || 'N/A'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            ${material.unidadeMedida || 'Unidade'}
+                        </small>
+                        <button class="btn btn-sm btn-outline-primary" onclick="showMaterialDetails(${material.id})">
+                            <i class="fas fa-eye me-1"></i>
+                            Detalhes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderMateriaisTable() {
+        const tbody = document.getElementById('tabelaMateriaisBody');
+        
+        if (materiaisData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Nenhum material encontrado</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = materiaisData.map(material => `
+            <tr data-categoria="${material.categoria || ''}" data-nome="${material.nome.toLowerCase()}">
+                <td class="fw-bold">${material.id.toString().padStart(3, '0')}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="material-icon ${getCategoryClass(material.categoria)} me-3" style="width: 35px; font-size: 0.9rem;">
+                            <i class="fas ${getCategoryIcon(material.categoria)}"></i>
+                        </div>
+                        <div>
+                            <strong>${material.nome}</strong>
+                            <br><small class="text-muted">${material.descricao || 'Sem descrição'}</small>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="category-badge bg-primary text-white">${material.categoria || 'Geral'}</span></td>
+                <td><small>${material.fornecedor || 'DASA'}</small></td>
+                <td class="price-text">R$ ${parseFloat(material.custoUnitario).toFixed(2)}</td>
+                <td><strong class="text-warning">${material.estoqueMinimoGlobal}</strong></td>
+                <td>${material.consumoMedioGlobal || 0}</td>
+                <td><small>${material.validade || 'N/A'}</small></td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="editarMaterial(${material.id})" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="excluirMaterial(${material.id})" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function getCategoryClass(category) {
+        switch(category) {
+            case 'EPI': return 'icon-epi';
+            case 'Instrumental': return 'icon-instrumental';
+            case 'Equipamento': return 'icon-equipamento';
+            case 'Higiênico': return 'icon-higienico';
+            case 'Curativo': return 'icon-curativo';
+            case 'Vestimenta': return 'icon-vestimenta';
+            default: return 'icon-equipamento';
+        }
+    }
+
+    function getCategoryIcon(category) {
+        switch(category) {
+            case 'EPI': return 'fa-shield-alt';
+            case 'Instrumental': return 'fa-tools';
+            case 'Equipamento': return 'fa-stethoscope';
+            case 'Higiênico': return 'fa-soap';
+            case 'Curativo': return 'fa-band-aid';
+            case 'Vestimenta': return 'fa-user-md';
+            default: return 'fa-medical';
+        }
+    }
+
+    function setupEventListeners() {
+        // Filter events
+        document.getElementById('filtroCategoria').addEventListener('change', filterMateriais);
+        document.getElementById('buscarMaterial').addEventListener('input', filterMateriais);
+        
+        // View toggle
+        document.getElementById('btnCards').addEventListener('change', toggleView);
+        document.getElementById('btnTabela').addEventListener('change', toggleView);
+        
+        // Save new material
+        document.getElementById('btnSalvarMaterial').addEventListener('click', salvarNovoMaterial);
+    }
+
+    function filterMateriais() {
+        const categoriaFiltro = document.getElementById('filtroCategoria').value.toLowerCase();
+        const textoBusca = document.getElementById('buscarMaterial').value.toLowerCase();
+        
+        const isCardsView = document.getElementById('btnCards').checked;
+        
+        if (isCardsView) {
+            const cards = document.querySelectorAll('#materiais-grid .col-lg-4');
+            cards.forEach(card => {
+                const categoria = card.getAttribute('data-categoria').toLowerCase();
+                const nome = card.querySelector('.material-name').textContent.toLowerCase();
+                
+                const matchCategoria = !categoriaFiltro || categoria.includes(categoriaFiltro);
+                const matchTexto = !textoBusca || nome.includes(textoBusca);
+                
+                card.style.display = (matchCategoria && matchTexto) ? 'block' : 'none';
+            });
+        } else {
+            const rows = document.querySelectorAll('#tabelaMateriaisBody tr');
+            rows.forEach(row => {
+                const categoria = row.getAttribute('data-categoria').toLowerCase();
+                const nome = row.getAttribute('data-nome');
+                
+                const matchCategoria = !categoriaFiltro || categoria.includes(categoriaFiltro);
+                const matchTexto = !textoBusca || nome.includes(textoBusca);
+                
+                row.style.display = (matchCategoria && matchTexto) ? 'table-row' : 'none';
+            });
+        }
+    }
+
+    function toggleView() {
+        const isCardsView = document.getElementById('btnCards').checked;
+        
+        if (isCardsView) {
+            document.getElementById('cards-view').style.display = 'block';
+            document.getElementById('table-view').style.display = 'none';
+        } else {
+            document.getElementById('cards-view').style.display = 'none';
+            document.getElementById('table-view').style.display = 'block';
+        }
+    }
+
+    function showMaterialDetails(materialId) {
+        const material = materiaisData.find(m => m.id === materialId);
+        if (!material) return;
+        
+        // Implementar modal de detalhes
+        showAlert(`Detalhes do material: ${material.nome}`, 'info');
+    }
+
+    async function salvarNovoMaterial() {
+        const formData = {
+            nome: document.getElementById('nomeMaterial').value,
+            descricao: document.getElementById('descricaoMaterial').value,
+            categoria: document.getElementById('categoriaMaterial').value,
+            unidadeMedida: document.getElementById('unidadeMedidaMaterial').value,
+            custoUnitario: parseFloat(document.getElementById('precoMaterial').value),
+            estoqueMinimoGlobal: parseInt(document.getElementById('estoqueMinimoMaterial').value),
+            fornecedor: document.getElementById('fornecedorMaterial').value,
+            validade: document.getElementById('validadeMaterial').value,
+            consumoMedioGlobal: 0
+        };
+
+        // Simular salvamento
+        formData.id = materiaisData.length + 1;
+        materiaisData.push(formData);
+
+        bootstrap.Modal.getInstance(document.getElementById('modalNovoMaterial')).hide();
+        showAlert('Material médico adicionado com sucesso!', 'success');
+        
+        updateStats();
+        renderMateriaisCards();
+        renderMateriaisTable();
+        document.getElementById('formNovoMaterial').reset();
+    }
+
+    function editarMaterial(materialId) {
+        // Implementar edição
+        showAlert('Funcionalidade de edição em desenvolvimento', 'info');
+    }
+
+    function excluirMaterial(materialId) {
+        if (confirm('Tem certeza que deseja excluir este material?')) {
+            materiaisData = materiaisData.filter(m => m.id !== materialId);
+            updateStats();
+            renderMateriaisCards();
+            renderMateriaisTable();
+            showAlert('Material excluído com sucesso!', 'success');
+        }
+    }
+
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(alertDiv);
+        
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+</script>
+</body>
+</html>

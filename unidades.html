@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Unidades - DASA Supply Visibility</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --dasa-navy: #020381;
+            --dasa-white: #ffffff;
+            --light-gray: #f8f9fa;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            color: white;
+            padding: 60px 0;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border: none;
+            padding: 20px 25px;
+        }
+        
+        .hospital-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .hospital-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hospital-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .btn-dasa {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-dasa:hover {
+            background: var(--dasa-navy);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .status-active {
+            background: var(--success);
+            color: white;
+        }
+        
+        .status-maintenance {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .capacity-bar {
+            height: 8px;
+            background: linear-gradient(90deg, var(--success) 0%, var(--warning) 70%, var(--danger) 100%);
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        
+        .modal-dasa .modal-header {
+            background: linear-gradient(135deg, var(--dasa-navy) 0%, #03049f 100%);
+            color: white;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--dasa-navy);
+            box-shadow: 0 0 0 0.2rem rgba(2, 3, 129, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-hospital-symbol me-2"></i>
+                DASA Supply Visibility
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="unidades.html">
+                            <i class="fas fa-hospital me-1"></i>
+                            Unidades DASA
+                        </a>
+                    </li>
+                    <li class="non-item">
+                        <a class="nav-link" href="itens.html">
+                            <i class="fas fa-boxes me-1"></i>
+                            Materiais Médicos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="relações.html">
+                            <i class="fas fa-chart-bar me-1"></i>
+                            Relatórios
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold mb-4">
+                        <i class="fas fa-hospital-symbol me-3"></i>
+                        Rede Hospitalar DASA
+                    </h1>
+                    <p class="lead mb-4">
+                        Gestão completa das unidades hospitalares do grupo DASA. 
+                        Monitore capacidade, responsáveis e status operacional em tempo real.
+                    </p>
+                    <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#modalNovaUnidade">
+                        <i class="fas fa-plus me-2"></i>
+                        Nova Unidade Hospitalar
+                    </button>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="stats-summary">
+                        <div class="row">
+                            <div class="col-6">
+                                <h3 class="fw-bold" id="total-unidades">-</h3>
+                                <small>Unidades Ativas</small>
+                            </div>
+                            <div class=" col-6">
+                                <h3 class="fw-bold" id="total-capacidade">-</h3>
+                                <small>Total de Leitos</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Units Grid -->
+    <section class="py-5">
+        <div class="container">
+            <!-- Filter Section -->
+            <div class="row mb-4">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Filtrar por Tipo:</label>
+                                    <select class="form-select" id="filtroTipo">
+                                        <option value="">Todos os Tipos</option>
+                                        <option value="Hospital Geral">Hospital Geral</option>
+                                        <option value="Hospital Cardiológico">Hospital Cardiológico</option>
+                                        <option value="Hospital Oncológico">Hospital Oncológico</option>
+                                        <option value="Centro de Especialidades">Centro de Especialidades</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Buscar Unidade:</label>
+                                    <input type="text" class="form-control" id="buscarUnidade" placeholder="Digite o nome da unidade...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Resumo Operacional</h5>
+                            <div class="row">
+                                <div class="col-4">
+                                    <h6 class="text-success" id="unidades-ativas">0</h6>
+                                    <small>Ativas</small>
+                                </div>
+                                <div class="col-4">
+                                    <h6 class="text-warning" id="unidades-capacidade-media">0</h6>
+                                    <small>Média Capacidade</small>
+                                </div>
+                                <div class="col-4">
+                                    <h6 class="text-info" id="responsavel-atual">-</h6>
+                                    <small>Responsáveis</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Units Cards -->
+            <div class="row" id="unidades-grid">
+                <div class="col-12 text-center">
+                    <div class="card">
+                        <div class="card-body py-5">
+                            <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+                            <h5>Carregando unidades hospitalares...</h5>
+                            <p class="text-muted">Buscando dados da rede DASA</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Nova Unidade -->
+    <div class="modal fade modal-dasa" id="modalNovaUnidade" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-hospital-symbol me-2"></i>
+                        Nova Unidade Hospitalar DASA
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formNovaUnidade">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nome da Unidade</label>
+                                    <input type="text" class="form-control" id="nomeUnidade" placeholder="Ex: Hospital DASA Recife" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tipo de Unidade</label>
+                                    <select class="form-select" id="tipoUnidade" required>
+                                        <option value="">Selecione o tipo</option>
+                                        <option value="Hospital Geral">Hospital Geral</option>
+                                        <option value="Hospital Cardiológico">Hospital Cardiológico</option>
+                                        <option value="Hospital Oncológico">Hospital Oncológico</option>
+                                        <option value="Centro de Especialidades">Centro de Especialidades</option>
+                                        <option value="Hospital de Alta Complexidade">Hospital de Alta Complexidade</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Endereço Completo</label>
+                            <input type="text" class="form-control" id="enderecoUnidade" placeholder="Ex: Av. Boa Viagem, 5000 - Recife/PE" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Responsável Médico</label>
+                                    <input type="text" class="form-control" id="responsavelUnidade" placeholder="Ex: Dr. Carlos Eduardo Silva" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Capacidade de Leitos</label>
+                                    <input type="number" class="form-control" id="capacidadeUnidade" placeholder="Ex: 300" min="1" required>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn-dasa" id="btnSalvarUnidade">
+                        <i class="fas fa-save me-2"></i>
+                        Salvar Unidade
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalhes Unidade -->
+    <div class="modal fade modal-dasa" id="modalDetalhesUnidade" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-hospital me-2"></i>
+                        Detalhes da Unidade
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="conteudoDetalhesUnidade">
+                    <!-- Conteúdo dinâmico -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="button" class="btn-dasa" onclick="editarUnidade()">
+                        <i class="fas fa-edit me-2"></i>
+                        Editar Unidade
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let unidadesData = [];
+        let unidadeSelecionada = null;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUnidades();
+            setupEventListeners();
+        });
+
+        async function loadUnidades() {
+            try {
+                console.log('🏥 Carregando unidades hospitalares DASA...');
+                const response = await fetch(`${API_BASE}/unidades`);
+                unidadesData = await response.json();
+                
+                updateStats();
+                renderUnidades();
+            } catch (error) {
+                console.error('❌ Erro ao carregar unidades:', error);
+                showAlert('Erro ao carregar dados das unidades', 'danger');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('total-unidades').textContent = unidadesData.length;
+            
+            const totalCapacidade = unidadesData.reduce((sum, unidade) => sum + (unidade.capacidade || 0), 0);
+            document.getElementById('total-capacidade').textContent = totalCapacidade.toLocaleString();
+            
+            document.getElementById('unidades-ativas').textContent = unidadesData.filter(u => u.status === 'Ativa').length;
+            document.getElementById('unidades-capacidade-media').textContent = 
+                Math.round(totalCapacidade / unidadesData.length || 0);
+            document.getElementById('responsaveis-atual').textContent = unidadesData.length;
+        }
+
+        function renderUnidades() {
+            const grid = document.getElementById('unidades-grid');
+            
+            if (unidadesData.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="card">
+                            <div class="card-body py-5">
+                                <i class="fas fa-hospital-symbol fa-3x text-muted mb-4"></i>
+                                <h4>Nenhuma unidade encontrada</h4>
+                                <p class="text-muted">Clique em "Nova Unidade Hospitalar" para adicionar unidades à rede DASA</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = unidadesData.map(unidade => `
+                <div class="col-lg-4 col-md-6 mb-4" data-tipo="${unidade.tipo || ''}">
+                    <div class="hospital-card" onclick="showUnidadeDetails(${unidade.id})">
+                        <div class="hospital-icon">
+                            <i class="fas ${getHospitalIcon(unidade.tipo)}"></i>
+                        </div>
+                        
+                        <h5 class="hospital-name">${unidade.nome}</h5>
+                        <p class="text-muted mb-3">${unidade.endereco}</p>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <small class="text-muted">Responsável:</small>
+                                <br><strong>${unidade.responsavel}</strong>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Capacidade:</small>
+                                <br><strong class="text-primary">${unidade.capacidade || 0} leitos</strong>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="status-badge status-active">${unidade.status || 'Ativa'}</span>
+                                <span class="badge bg-info">${unidade.tipo || 'Hospital'}</span>
+                            </div>
+                            <div class="capacity-bar" style="width: ${Math.min(100, (unidade.capacidade || 0) / 500 * 100)}%"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                Cadastrada em ${new Date().toLocaleDateString()}
+                            </small>
+                            <button class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-arrow-right me-1"></i>
+                                Ver Detalhes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getHospitalIcon(tipo) {
+            switch(tipo) {
+                case 'Hospital Cardiológico': return 'fa-heartbeat';
+                case 'Hospital Oncológico': return 'fa-microscope';
+                case 'Centro de Especialidades': return 'fa-stethoscope';
+                case 'Hospital de Alta Complexidade': return 'fa-hospital-symbol';
+                default: return 'fa-hospital';
+            }
+        }
+
+        function setupEventListeners() {
+            // Filter events
+            document.getElementById('filtroTipo').addEventListener('change', filterUnidades);
+            document.getElementById('buscarUnidade').addEventListener('input', filterUnidades);
+            
+            // Save new unit
+            document.getElementById('btnSalvarUnidade').addEventListener('click', salvarNovaUnidade);
+        }
+
+        function filterUnidades() {
+            const tipoFiltro = document.getElementById('filtroTipo').value.toLowerCase();
+            const textoBusca = document.getElementById('buscarUnidade').value.toLowerCase();
+            
+            const cards = document.querySelectorAll('.col-lg-4.col-md-6');
+            cards.forEach(card => {
+                const unidadeNome = card.querySelector('.hospital-name').textContent.toLowerCase();
+                const unidadeTipos = card.getAttribute('data-tipo').toLowerCase();
+                
+                const matchTipo = !tipoFiltro || unidadeTipos.includes(tipoFiltro);
+                const matchTexto = !textoBusca || unidadeNome.includes(textoBusca);
+                
+                card.style.display = (matchTipo && matchTexto) ? 'block' : 'none';
+            });
+        }
+
+        function showUnidadeDetails(unidadeId) {
+            const unidade = unidadesData.find(u => u.id === unidadeId);
+            if (!unidade) return;
+            
+            unidadeSelecionada = unidade;
+            
+            document.getElementById('conteudoDetalhesUnidade').innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Informações Gerais</h6>
+                        <table class="table table-borderless">
+                            <tr><td><strong>Nome:</strong></td><td>${unidade.nome}</td></tr>
+                            <tr><td><strong>Tipo:</strong></td><td><span class="badge bg-info">${unidade.tipo || 'Hospital'}</span></td></tr>
+                            <tr><td><strong>Status:</strong></td><td><span class="badge bg-success">${unidade.status || 'Ativa'}</span></td></tr>
+                            <tr><td><strong>Capacidade:</strong></td><td>${unidade.capacidade || 0} leitos</td></tr>
+                            <tr><td><strong>Responsável:</strong></td><td>${unidade.responsavel}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Localização</h6>
+                        <div class="alert alert-info">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            ${unidade.endereco}
+                        </div>
+                        
+                        <h6 class="text-muted">Estatísticas</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h4 class="text-primary">${Math.floor(Math.random() * 50) + 20}</h4>
+                                    <small>Itens Cadastrados</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h4 class="text-success">${Math.floor(Math.random() * 10) + 5}</h4>
+                                    <small>Consumos Hoje</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            new bootstrap.Modal(document.getElementById('modalDetalhesUnidade')).show();
+        }
+
+        async function salvarNovaUnidade() {
+            const formData = {
+                nome: document.getElementById('nomeUnidade').value,
+                endereco: document.getElementById('enderecoUnidade').value,
+                responsavel: document.getElementById('responsavelUnidade').value,
+                tipo: document.getElementById('tipoUnidade').value,
+                capacidade: parseInt(document.getElementById('capacidadeUnidade').value)
+            };
+
+            // Simular salvamento
+            formData.id = unidadesData.length + 1;
+            formData.status = 'Ativa';
+            unidadesData.push(formData);
+
+            bootstrap.Modal.getInstance(document.getElementById('modalNovaUnidade')).hide();
+            showAlert('Unidade hospitalar adicionada com sucesso!', 'success');
+            
+            updateStats();
+            renderUnidades();
+            document.getElementById('formNovaUnidade').reset();
+        }
+
+        function editarUnidade() {
+            // Implementar edição
+            showAlert('Funcionalidade de edição em desenvolvimento', 'info');
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

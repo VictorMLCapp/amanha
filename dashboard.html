@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - DASA Supply Visibility</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --dasa-blue: #020381;
+            --dasa-light: #03049f;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dasa-blue) 0%, var(--dasa-light) 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+        
+        .main-container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            margin: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border-top: 4px solid;
+            position: relative;
+        }
+        
+        .kpi-card.primary { border-top-color: var(--dasa-blue); }
+        .kpi-card.success { border-top-color: #28a745; }
+        .kpi-card.warning { border-top-color: #ffc ✨; }
+        .kpi-card.danger { border-top-color: #dc3545; }
+        
+        .kpi-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .alert-box {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid #dc3545;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-hospital-symbol me-2"></i>
+                DASA Supply Visibility
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a href="gestao.html" class="nav-link text-white me-3">
+                    <i class="fas fa-cogs me-1"></i> Gestão de Dados
+                </a>
+                <span class="navbar-text">
+                    <i class="fas fa-clock me-2"></i>
+                    <span id="lastUpdate">Agora</span>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="main-container">
+            <h2 class="mb-4 text-center">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                Dashboard Principal DASA
+            </h2>
+            
+            <!-- Consumo dos 2 Itens -->
+            <div class="row mb-4">
+                <div class="col-lg-6">
+                    <div class="kpi-card primary">
+                        <div class="kpi-number text-primary" id="consumoLuvas">156</div>
+                        <div class="text-muted">Luva Cirúrgica - Consumo Diário</div>
+                        <small class="text-success"><i class="fas fa-trending-up me-1"></i> Últimos 30 dias</small>
+                        <div id="alertaLuvas"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="kpi-card warning">
+                        <div class="kpi-number text-warning" id="consumoSeringas">98</div>
+                        <div class="text-muted">Seringas 10ml - Consumo Diário</div>
+                        <small class="text-info"><i class="fas fa-trending-up me-1"></i> Últimos 30 dias</small>
+                        <div id="alertaSeringas"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gráfico Simples de Consumo dos Últimos 30 Dias -->
+            <div class="chart-container">
+                <h5 class="mb-3">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Consumo Diário - Últimos 30 Dias (Luva Cirúrgica e Seringas 10ml)
+                </h5>
+                <canvas id="consumoChart" width="400" height="200"></canvas>
+            </div>
+            
+            <!-- Status do Estoque -->
+            <div class="chart-container">
+                <h5 class="mb-3">
+                    <i class="fas fa-warehouse me-2"></i>
+                    Status do Estoque por Unidade
+                </h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card border-success mb-3">
+                            <div class="card-header bg-success text-white">
+                                <strong>Unidade A</strong>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-1"><strong>Luva Cirúrgica:</strong> <span class="badge bg-danger">8 unidades</span></p>
+                                <p class="mb-1"><strong>Seringas 10ml:</strong> <span class="badge bg-success">150 unidades</span></p>
+                                <div class="alert-box mt-3">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Baixo nível de produtos no estoque, por favor reabastecer 45 unidades de Luva Cirúrgica
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-danger mb-3">
+                            <div class="card-header bg-danger text-white">
+                                <strong>Unidade C</strong>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-1"><strong>Luva Cirúrgica:</strong> <span class="badge bg-success">35 unidades</span></p>
+                                <p class="mb-1"><strong>Seringas 10ml:</strong> <span class="badge bg-danger">18 unidades</span></p>
+                                <div class="alert-box mt-3">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Baixo nível de produtos no estoque, por favor reabastecer 25 unidades de Seringas 10ml
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <<div class="card border-success mb-3">
+                            <div class="card-header bg-success text-white">
+                                <strong>Unidade D</strong>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-1"><strong>Luva Cirúrgica:</strong> <span class="badge bg-success">42 unidades</span></p>
+                                <p class="mb-1"><strong>Seringas 10ml:</strong> <span class="badge bg-success">120 unidades</span></p>
+                                <div class="alert alert-success mt-2">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Estoque normal
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-warning mb-3">
+                            <div class="card-header bg-warning text-dark">
+                                <strong>Unidade E</strong>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-1"><strong>Luva Cirúrgica:</strong> <span class="badge bg-warning">15 unidades</span></p>
+                                <p class="mb-1"><strong>Seringas 10ml:</strong> <span class="badge bg-success">85 unidades</span></p>
+                                <div class="alert-box mt-3">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Baixo nível de produtos no estoque, por favor reabastecer 10 unidades de Luva Cirúrgica
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm Bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Atualizar timestamp
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('pt-BR');
+        
+        // Definir limites mínimos para alertas
+        const LIMITE_MINIMO_LUVA = 20;
+        const LIMITE_MINIMO_SERINGA = 30;
+        
+        // Simular dados de consumo dos últimos 30 dias
+        function gerarDadosConsumo30Dias() {
+            const dados = [];
+            const hoje = new Date();
+            
+            for (let i = 29; i >= 0; i--) {
+                const data = new Date(hoje);
+                data.setDate(data.getDate() - i);
+                
+                // Simular padrões realísticos
+                const consumoLuvas = Math.floor(Math.random() * 30) + 140; // 140-170 luvas/dia
+                const consumoSeringas = Math.floor(Math.random() * 40) + 80; // 80-120 seringas/dia
+                
+                dados.push({
+                    data: data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+                    luvas: consumoLuvas,
+                    seringas: consumoSeringas
+                });
+            }
+            
+            return dados;
+        }
+        
+        // Gerar alertas baseados no estoque atual
+        function gerarAleos() {
+            const estoqueLuvasA = 8;
+            const estoqueSeringasA = 150;
+            const estoqueLuvasC = 35;
+            const estoqueSeringasC = 18;
+            const estoqueLuvasD = 42;
+            const estoqueSeringasD = 120;
+            const estoqueLuvasE = 15;
+            const estoqueSeringasE = 85;
+            
+            // Calcular médias de consumo para sugestão de reposição
+            const mediaConsumLuvas = Math.floor((140 + 170) / 2); // 155 luvas/dia
+            const mediaConsumoSeringas = Math.floor((80 + 120) / 2); // 100 seringas/dia
+            
+            // Unidade A - Luva Cirúrgica baixa
+            if (estoqueLuvasA < LIMITE_MINIMO_LUVA) {
+                const quantidadeReposição = Math.round((LIMITE_MINIMO_LUVA - estoqueLuvasA) + (mediaConsumLuvas * 2)); // +2 dias de consumo
+                document.getElementById('alertaLuvas').innerHTML = `
+                    <div class="alert-box mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Baixo nível de produtos no estoque, por favor reabastecer ${quantidadeReposição} unidades de Luva Cirúrgica
+                    </div>
+                `;
+                document.getElementById('consumoLuvas').classList.remove('text-primary');
+                document.getElementById('consumoLuvas').classList.add('text-danger');
+
+                }
+            
+            // Unidade C - Seringas baixas
+            if (estoqueSeringasC < LIMITE_MINIMO_SERINGA) {
+                const quantidadeReposicao = Math.round((LIMITE_MINIMO_SERINGA - estoqueSeringasC) + (mediaConsumoSeringas * 2)); // +2 dias de consumo
+                document.getElementById('alertaSeringas').innerHTML = `
+                    <div class="alert-box mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Baixo nível de produtos no estoque, por favor reabastecer ${quantidadeReposicao} unidades de Seringas 10ml
+                    </div>
+                `;
+                document.getElementById('consumoSeringas').classList.remove('text-warning');
+                document.getElementById('consumoSeringas').classList.add('text-danger');
+            }
+        }
+        
+        // Criar gráfico de consumo simples
+        function criarGraficoConsumo() {
+            const dados = gerarDadosConsumo30Dias();
+            const ctx = document.getElementById('consumoChart').getContext('2d');
+            
+            // Pegar apenas alguns pontos para visualização mais limpa
+            const labels = dados.filter((_, index) => index % 5 === 0).map(d => d.data);
+            const dadosLuvas = dados.filter((_, index) => index % 5 === 0).map(d => d.luvas);
+            const dadosSeringas = dados.filter((_, index) => index % 5 === 0).map(d => d.seringas);
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Luva Cirúrgica',
+                        data: dadosLuvas,
+                        borderColor: '#020381',
+                        backgroundColor: 'rgba(2, 3, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Seringas 10ml',
+                        data: dadosSeringas,
+                        borderColor: '#ffc107',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Unidades Consumidas'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Data'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            criarGraficoConsumo();
+            gerarAleos();
+        });
+    </script>
+</body>
+</html>
